@@ -6,15 +6,18 @@
   var missing = document.getElementById('video-missing');
   var title = document.getElementById('video-title');
 
-  if (!/^[0-9]{1,4}$/.test(id)) {
+  if (!/^(extra-)?[0-9]{1,4}$/.test(id)) {
     title.textContent = 'Занятие не найдено';
     player.hidden = true;
     return;
   }
 
-  title.textContent = 'Занятие ' + id;
-  document.title = 'Занятие ' + id + ' — Школа писателей';
-  player.src = 'videos/lesson-' + id + '.mp4';
+  var isExtra = id.indexOf('extra-') === 0;
+  var num = isExtra ? id.slice(6) : id;
+  var name = (isExtra ? 'Дополнительное занятие ' : 'Занятие ') + num;
+  title.textContent = name;
+  document.title = name + ' — Школа писателей';
+  player.src = isExtra ? 'videos/extra-' + num + '.mp4' : 'videos/lesson-' + id + '.mp4';
 
   var loggedIn = !!Store.currentLogin();
   var resumeAt = loggedIn ? Store.getProgress(id).position : 0;

@@ -306,3 +306,4 @@ body.modal-open { overflow: hidden; }
 .bar-fill { height: 100%; background: var(--yellow-500); border-radius: 7px; }
 .bar-value { color: var(--brown-700); white-space: nowrap; }
 @media (max-width: 560px) { .bar-row { grid-template-columns: 3rem 1fr; } .bar-value { grid-column: 1 / -1; padding-left: 3.75rem; } }
+.extra-link { margin-top: 2rem; text-align: center; }

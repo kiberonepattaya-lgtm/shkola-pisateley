@@ -1,5 +1,9 @@
 // Личный кабинет: вход, регистрация и история просмотра (данные хранит store.js)
 (function () {
+  function lessonName(v) {
+    v = String(v);
+    return v.indexOf('extra-') === 0 ? 'Доп. занятие ' + v.slice(6) : 'Занятие ' + v;
+  }
   var authBox = document.getElementById('auth-box');
   var profileBox = document.getElementById('profile-box');
   var loading = document.getElementById('loading');
@@ -130,7 +134,7 @@
     document.getElementById('video-table').hidden = s.videos.length === 0;
     s.videos.forEach(function (v) {
       var tr = document.createElement('tr');
-      cell(tr, 'Занятие ' + v.video);
+      cell(tr, lessonName(v.video));
       cell(tr, v.viewers);
       cell(tr, v.completed);
       cell(tr, v.avgPercent + '%');
@@ -184,7 +188,7 @@
 
       var link = document.createElement('a');
       link.href = 'video.html?id=' + encodeURIComponent(h.video);
-      link.textContent = 'Занятие ' + h.video;
+      link.textContent = lessonName(h.video);
       li.appendChild(link);
 
       var info = document.createElement('span');
