@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Личный кабинет Школы писателей: вход, регистрация и история просмотра.">
+  <meta name="theme-color" content="#3e2a1e">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>Личный кабинет — Школа писателей</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="index.html">Школа писателей</a>
+      <nav>
+        <a href="index.html">На главную</a>
+        <a href="lessons.html">Занятия</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="section">
+      <div class="container">
+        <h1>Личный кабинет</h1>
+
+        <!-- Вход и регистрация -->
+        <div id="auth-box" hidden>
+          <div class="auth-tabs">
+            <button type="button" class="auth-tab active" data-mode="login">Вход</button>
+            <button type="button" class="auth-tab" data-mode="register">Регистрация</button>
+          </div>
+          <p class="form-hint" id="auth-note" hidden>Чтобы открыть занятия, войдите в личный кабинет или зарегистрируйтесь.</p>
+          <form id="auth-form" class="auth-form" autocomplete="on">
+            <label>Логин
+              <input type="text" name="login" autocomplete="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+">
+            </label>
+            <label>Пароль
+              <input type="password" name="password" autocomplete="current-password" required minlength="6" maxlength="100">
+            </label>
+            <p class="form-hint" id="auth-hint">Логин: латинские буквы, цифры и _, от 3 до 20 символов. Пароль — от 6 символов.</p>
+            <p class="form-error" id="auth-error" role="alert"></p>
+            <button type="submit" class="btn form-submit" id="auth-submit">Войти</button>
+          </form>
+        </div>
+
+        <!-- Кабинет -->
+        <div id="profile-box" hidden>
+          <p class="profile-hello">Вы вошли как <strong id="profile-login"></strong><span id="profile-role"></span></p>
+          <button type="button" class="btn btn-outline form-submit" id="logout-btn">Выйти</button>
+
+          <!-- Кабинет пользователя -->
+          <div id="user-view">
+            <h2 class="history-title">История просмотра</h2>
+            <p id="history-empty" hidden>Вы ещё не смотрели ни одного видео. Откройте любое <a href="lessons.html">занятие</a>.</p>
+            <ul id="history-list" class="history-list"></ul>
+          </div>
+
+          <!-- Кабинет администратора -->
+          <div id="admin-view" hidden>
+            <h2 class="history-title">Статистика продаж</h2>
+            <div class="stats-cards" id="stat-cards-sales"></div>
+
+            <h3 class="stats-subtitle">Выручка по дням (последние 14 дней)</h3>
+            <div class="revenue-chart" id="revenue-chart"></div>
+
+            <h3 class="stats-subtitle">Заказы</h3>
+            <p id="order-empty" hidden>Заказов пока нет.</p>
+            <div class="table-wrap">
+              <table class="stats-table" id="order-table">
+                <thead><tr><th>№</th><th>Дата</th><th>Пользователь</th><th>Сумма</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <h2 class="history-title">Статистика просмотров</h2>
+            <div class="stats-cards" id="stat-cards-views"></div>
+
+            <h3 class="stats-subtitle">Просмотр видео</h3>
+            <p id="video-empty" hidden>Пока никто не смотрел видео.</p>
+            <div class="table-wrap">
+              <table class="stats-table" id="video-table">
+                <thead><tr><th>Занятие</th><th>Смотрели</th><th>Досмотрели</th><th>Средний прогресс</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <h3 class="stats-subtitle">Пользователи</h3>
+            <p id="user-empty" hidden>Пользователей пока нет.</p>
+            <div class="table-wrap">
+              <table class="stats-table" id="user-table">
+                <thead><tr><th>Логин</th><th>Покупка</th><th>Видео начато</th><th>Видео досмотрено</th><th>Последняя активность</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <h2 class="history-title">Файл users.txt</h2>
+          <p class="form-hint">Данные хранятся в этом браузере. Скачайте users.txt, чтобы сохранить их или перенести на другой компьютер.</p>
+          <div class="file-actions">
+            <button type="button" class="btn btn-outline form-submit" id="export-btn">Скачать users.txt</button>
+            <button type="button" class="btn btn-outline form-submit" id="import-btn">Загрузить users.txt</button>
+            <input type="file" id="import-input" accept=".txt,text/plain" hidden>
+          </div>
+          <p class="form-hint" id="file-msg" role="status"></p>
+        </div>
+
+        <p id="loading">Загрузка…</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">© 2026 Школа писателей</div>
+  </footer>
+
+  <script src="store.js"></script>
+  <script src="account.js"></script>
+</body>
+</html>

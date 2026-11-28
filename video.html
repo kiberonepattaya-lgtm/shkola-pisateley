@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Видеоурок Школы писателей.">
+  <meta name="theme-color" content="#3e2a1e">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>Занятие — Школа писателей</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="store.js"></script>
+  <script src="guard.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="index.html">Школа писателей</a>
+      <nav>
+        <a href="lessons.html">Занятия</a>
+        <a href="account.html">Личный кабинет</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="section">
+      <div class="container">
+        <h1 id="video-title">Занятие</h1>
+        <video id="player" class="player" controls preload="metadata"></video>
+        <p id="video-missing" class="form-error" hidden>Видео для этого занятия пока не загружено.</p>
+        <p id="video-status" class="form-hint"></p>
+        <p><a href="lessons.html">← Ко всем занятиям</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">© 2026 Школа писателей</div>
+  </footer>
+
+  <script src="video.js"></script>
+</body>
+</html>

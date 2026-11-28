@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Школа писателей — 58 уроков, которые научат писать стихи и прозу.">
+  <meta name="theme-color" content="#3e2a1e">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <title>Школа писателей</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a class="logo" href="#">Школа писателей</a>
+      <nav>
+        <a href="#about">О нас</a>
+        <a href="#services">Как пользоваться</a>
+        <a href="#contacts">Контакты</a>
+        <a href="account.html">Личный кабинет</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1>Добро пожаловать в мир книг и бумаги</h1>
+        <p>Этот сайт создан для того чтобы вы могли научится писать стихами и прозой. Здесь 58 нужных и полезных уроков для вас</p>
+        <div class="hero-buttons">
+          <a class="btn" href="lessons.html">К занятиям</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="section">
+      <div class="container">
+        <h2>О нас</h2>
+        <p>Этот курс надо проходить с первого урока смотреть их и делать задания</p>
+      </div>
+    </section>
+
+    <section id="services" class="section section-alt">
+      <div class="container">
+        <h2 class="howto-title">Как пользоваться этим сайтом</h2>
+        <p class="howto-step">Пролистните страницу верх</p>
+        <p class="howto-step">Нажмите кнопку к занятиям</p>
+        <p class="howto-step">Зайдите в нужное занятие</p>
+      </div>
+    </section>
+
+    <section id="contacts" class="section">
+      <div class="container">
+        <h2>Контакты</h2>
+        <p>Почта: ClipoTaya@mail.com</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">© 2026 Школа писателей</div>
+  </footer>
+
+  <div class="modal-overlay" id="buy-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="buy-title">
+      <h2 id="buy-title">Набор курсов по 3.000</h2>
+      <button type="button" class="btn modal-buy" id="buy-btn">Купить</button>
+    </div>
+  </div>
+
+  <img class="corner-image" src="images/corner.webp" alt="Перо в чернильнице" width="120" height="120" decoding="async">
+
+  <script src="store.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
