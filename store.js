@@ -133,7 +133,7 @@ var Store = (function () {
     var videoList = Object.keys(videos).map(function (id) {
       var v = videos[id];
       return { video: id, viewers: v.viewers, completed: v.completed, avgPercent: Math.round(v.percentSum / v.viewers) };
-    }).sort(function (a, b) { return Number(a.video) - Number(b.video); });
+    }).sort(function (a, b) { function k(v) { v = String(v); return v.indexOf('extra-') === 0 ? 10000 + Number(v.slice(6)) : Number(v); } return k(a.video) - k(b.video); });
     users.sort(function (a, b) { return a.login.toLowerCase() < b.login.toLowerCase() ? -1 : 1; });
 
     // Заказы: одна покупка набора = один заказ на сумму PRICE
