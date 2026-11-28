@@ -74,21 +74,29 @@ var Store = (function () {
     });
   }
 
-  // Покупка набора курсов: запоминается в аккаунте, окно «Купить» больше не появляется
-  function hasPurchased() {
+  // Товары: набор курсов (окно на главной) и доп. занятия (окно на странице доп. занятий)
+  var PRODUCTS = {
+    main:  { flag: 'purchased',      at: 'purchasedAt',      price: 3000, name: 'Набор курсов' },
+    extra: { flag: 'extraPurchased', at: 'extraPurchasedAt', price: 1000, name: 'Доп. занятия' }
+  };
+  function product(id) { return PRODUCTS[id] || PRODUCTS.main; }
+
+  // Покупка запоминается в аккаунте, окно «Купить» этого товара больше не появляется
+  function hasPurchased(id) {
     var login = currentLogin();
     if (!login) return false;
     var user = load().users['u:' + login.toLowerCase()];
-    return !!(user && user.purchased);
+    return !!(user && user[product(id).flag]);
   }
-  function markPurchased() {
+  function markPurchased(id) {
     var login = currentLogin();
     if (!login) return false;
+    var p = product(id);
     var db = load();
     var user = db.users['u:' + login.toLowerCase()];
-    if (!user.purchased) {
-      user.purchased = true;
-      user.purchasedAt = new Date().toISOString();
+    if (!user[p.flag]) {
+      user[p.flag] = true;
+      user[p.at] = new Date().toISOString();
     }
     try { save(db); } catch (e) { return false; }
     return true;
@@ -96,7 +104,7 @@ var Store = (function () {
 
   // ----- Администратор и статистика -----
   var ADMIN_LOGIN = 'booka';
-  var PRICE = 3000; // цена набора курсов, как в окне «Набор курсов по 3.000»
+  var PRICE = PRODUCTS.main.price; // цена набора курсов, как в окне «Набор курсов по 3.000»
 
   function isAdmin(login) {
     return String(login || '').toLowerCase() === ADMIN_LOGIN;
@@ -109,7 +117,7 @@ var Store = (function () {
     Object.keys(db.users).forEach(function (k) {
       var u = db.users[k];
       if (isAdmin(u.login)) return;
-      var row = { login: u.login, purchased: !!u.purchased, watched: 0, completed: 0, last: '' };
+      var row = { login: u.login, purchased: !!u.purchased, extraPurchased: !!u.extraPurchased, watched: 0, completed: 0, last: '' };
       users.push(row);
       byLogin['u:' + u.login.toLowerCase()] = row;
     });
@@ -136,12 +144,19 @@ var Store = (function () {
     }).sort(function (a, b) { function k(v) { v = String(v); return v.indexOf('extra-') === 0 ? 10000 + Number(v.slice(6)) : Number(v); } return k(a.video) - k(b.video); });
     users.sort(function (a, b) { return a.login.toLowerCase() < b.login.toLowerCase() ? -1 : 1; });
 
-    // Заказы: одна покупка набора = один заказ на сумму PRICE
-    var orders = [];
+    // Заказы: одна покупка товара = один заказ на сумму его цены
+    var orders = [], buyers = 0;
     Object.keys(db.users).forEach(function (k) {
       var u = db.users[k];
-      if (isAdmin(u.login) || !u.purchased) return;
-      orders.push({ login: u.login, date: u.purchasedAt || '', amount: PRICE });
+      if (isAdmin(u.login)) return;
+      var bought = false;
+      Object.keys(PRODUCTS).forEach(function (id) {
+        var p = PRODUCTS[id];
+        if (!u[p.flag]) return;
+        bought = true;
+        orders.push({ login: u.login, date: u[p.at] || '', amount: p.price, product: p.name });
+      });
+      if (bought) buyers++;
     });
     orders.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; }); // новые сверху
 
@@ -170,12 +185,12 @@ var Store = (function () {
       if (age < 30 * dayMs) rev30 += o.amount;  // последние 30 дней
     });
 
-    var buyers = orders.length;
+    var revenue = orders.reduce(function (sum, o) { return sum + o.amount; }, 0);
     return {
       users: users, videos: videoList, orders: orders, daily: daily,
       totals: {
-        users: users.length, buyers: buyers, orders: buyers,
-        revenue: buyers * PRICE, avgCheck: buyers ? PRICE : 0,
+        users: users.length, buyers: buyers, orders: orders.length,
+        revenue: revenue, avgCheck: orders.length ? Math.round(revenue / orders.length) : 0,
         conversion: users.length ? Math.round(buyers / users.length * 100) : 0,
         revenueToday: revToday, revenue7: rev7, revenue30: rev30,
         views: totalViews, completed: totalCompleted
@@ -223,12 +238,14 @@ var Store = (function () {
       '# База данных сайта «Школа писателей»',
       '# USER<TAB>логин<TAB>соль<TAB>хеш_пароля',
       '# BOUGHT<TAB>логин<TAB>дата_покупки  (набор курсов куплен)',
+      '# BOUGHT_EXTRA<TAB>логин<TAB>дата_покупки  (доп. занятия куплены)',
       '# WATCH<TAB>логин<TAB>id_видео<TAB>секунда<TAB>длительность<TAB>обновлено'
     ];
     Object.keys(db.users).forEach(function (k) {
       var u = db.users[k];
       lines.push(['USER', u.login, u.salt, u.hash].join('\t'));
       if (u.purchased) lines.push(['BOUGHT', u.login, u.purchasedAt || ''].join('\t'));
+      if (u.extraPurchased) lines.push(['BOUGHT_EXTRA', u.login, u.extraPurchasedAt || ''].join('\t'));
     });
     Object.keys(db.watch).forEach(function (k) {
       var parts = k.split(':'); // w:<логин>:<видео>
@@ -246,9 +263,9 @@ var Store = (function () {
       if (p[0] === 'USER' && p.length === 4 && LOGIN_RE.test(p[1]) && /^[0-9a-f]+$/.test(p[2]) && /^[0-9a-f]+$/.test(p[3])) {
         db.users['u:' + p[1].toLowerCase()] = { login: p[1], salt: p[2], hash: p[3] };
         users++;
-      } else if (p[0] === 'BOUGHT' && (p.length === 2 || p.length === 3) && LOGIN_RE.test(p[1])) {
+      } else if ((p[0] === 'BOUGHT' || p[0] === 'BOUGHT_EXTRA') && (p.length === 2 || p.length === 3) && LOGIN_RE.test(p[1])) {
         // применяется после того, как все USER-строки загружены (см. ниже)
-        bought.push({ login: p[1].toLowerCase(), at: p[2] && !isNaN(Date.parse(p[2])) ? p[2] : '' });
+        bought.push({ product: p[0] === 'BOUGHT' ? PRODUCTS.main : PRODUCTS.extra, login: p[1].toLowerCase(), at: p[2] && !isNaN(Date.parse(p[2])) ? p[2] : '' });
       } else if (p[0] === 'WATCH' && p.length === 6 && LOGIN_RE.test(p[1]) && VIDEO_RE.test(p[2])) {
         var pos = parseFloat(p[3]), dur = parseFloat(p[4]);
         if (isFinite(pos) && isFinite(dur) && pos >= 0 && dur >= 0 && !isNaN(Date.parse(p[5]))) {
@@ -260,8 +277,8 @@ var Store = (function () {
     bought.forEach(function (b) {
       var u = db.users['u:' + b.login];
       if (!u) return;
-      u.purchased = true;
-      if (b.at) u.purchasedAt = b.at;
+      u[b.product.flag] = true;
+      if (b.at) u[b.product.at] = b.at;
     });
     save(db);
     return { users: users, watches: watches };

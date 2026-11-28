@@ -148,7 +148,10 @@
     s.users.forEach(function (u) {
       var tr = document.createElement('tr');
       cell(tr, u.login);
-      cell(tr, u.purchased ? 'Куплено' : '—');
+      var bought = [];
+      if (u.purchased) bought.push('Набор курсов');
+      if (u.extraPurchased) bought.push('Доп. занятия');
+      cell(tr, bought.length ? bought.join(', ') : '—');
       cell(tr, u.watched);
       cell(tr, u.completed);
       cell(tr, u.last ? formatDate(u.last) : '—');
