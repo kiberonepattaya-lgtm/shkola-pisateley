@@ -307,3 +307,9 @@ body.modal-open { overflow: hidden; }
 .bar-value { color: var(--brown-700); white-space: nowrap; }
 @media (max-width: 560px) { .bar-row { grid-template-columns: 3rem 1fr; } .bar-value { grid-column: 1 / -1; padding-left: 3.75rem; } }
 .extra-link { margin-top: 2rem; text-align: center; }
+
+/* ===== Страница «Наши проекты»: весь текст курсивом ===== */
+.italic-page, .italic-page *, .italic-page *::before, .italic-page *::after { font-style: italic; }
+.italic-page input, .italic-page textarea, .italic-page select, .italic-page button { font-family: inherit; }
+.italic-page ::placeholder { font-style: italic; }
+.projects-grid { margin-top: 1.5rem; }
