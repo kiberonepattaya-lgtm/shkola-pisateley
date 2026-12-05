@@ -421,3 +421,7 @@ h1, h2, h3, p, li, label, figcaption, td, th, a, button, small,
 
 /* ===== Радуга в личном кабинете ===== */
 .account-rainbow { display: block; width: min(100%, 320px); height: auto; margin: 1.25rem 0 0.5rem; }
+
+/* ===== Разноцветное сердце внизу главной ===== */
+.heart-section { padding: 1rem 0 4rem; text-align: center; }
+.rainbow-heart { display: inline-block; width: min(60%, 220px); height: auto; }
